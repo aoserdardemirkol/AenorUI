@@ -3,7 +3,7 @@
 ## Notes: Main-bar art on every action bar, an elite dragon border on your player frame, a framed chat window and a square minimap. Its page is in OneForAll.
 ## Author: Aenor
 ## Version: 0.0.1
-## IconTexture: Interface\Icons\Ability_Warrior_RallyingCry
+## IconTexture: Interface\AddOns\AenorUI\Media\Logo
 ## AddonCompartmentFunc: AenorUI_OnAddonCompartmentClick
 ## OptionalDeps: OneForAll
 ## SavedVariables: AenorUIDB

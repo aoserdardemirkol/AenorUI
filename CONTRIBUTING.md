@@ -41,6 +41,9 @@ Notes for changing the code. For what the addon does and how to install it, see 
 | `Options\OptionsWindow.lua` | a window of its own for the pages, without OneForAll |
 | `Options\Options.lua` | the list of pages, and opening them from the addon compartment |
 | `Options\GeneralPage.lua` | the General page |
+| **Media** | |
+| `Media\Logo.tga` | the logo: the AddOns list icon, the options window and the OneForAll card (128×128, uncompressed 32-bit TGA) |
+| `.github\logo.png` | the logo at the top of the README; left out of the release zip |
 
 ## Adding a feature
 

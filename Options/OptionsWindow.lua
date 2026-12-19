@@ -7,7 +7,6 @@ local WINDOW_NAME = "AenorUIOptions"
 local WINDOW_WIDTH, WINDOW_HEIGHT = 700, 640
 local TITLE_BAR_HEIGHT = 22
 local ICON_SIZE = 32
-local ICON_CROP = { 0.07, 0.93, 0.07, 0.93 }
 local SIDE_INSET = 18
 local HEADER_HEIGHT = 56
 local TAB_HEIGHT = 24
@@ -23,7 +22,6 @@ local function AddHeader()
     icon:SetSize(ICON_SIZE, ICON_SIZE)
     icon:SetPoint("TOPLEFT", SIDE_INSET, -TITLE_BAR_HEIGHT - 12)
     icon:SetTexture(ns.ICON)
-    icon:SetTexCoord(unpack(ICON_CROP))
     local title = window:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("LEFT", icon, "RIGHT", 10, 0)
     title:SetText(ns.TITLE)

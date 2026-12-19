@@ -2,7 +2,7 @@ local ADDON_NAME, ns = ...
 
 ns.TITLE = "Aenor UI"
 ns.CHAT_PREFIX = "|cff33ff99Aenor UI|r"
-ns.ICON = "Interface\\Icons\\Ability_Warrior_RallyingCry"
+ns.ICON = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\Logo"
 
 local reportedErrors = {}
 

@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/logo.png" width="128" alt="Aenor UI logo"></p>
+
 # Aenor UI
 
 A small polish addon for **WoW Forever**. Every part is set up in Edit Mode, next to Blizzard's own settings for that frame.
