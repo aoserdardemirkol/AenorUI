@@ -1,0 +1,44 @@
+## Interface: 16001
+## Title: Aenor UI
+## Notes: Main-bar art on every action bar, an elite dragon border on your player frame, a framed chat window and a square minimap. Its page is in OneForAll.
+## Author: Aenor
+## Version: 0.0.1
+## IconTexture: Interface\Icons\Ability_Warrior_RallyingCry
+## AddonCompartmentFunc: AenorUI_OnAddonCompartmentClick
+## OptionalDeps: OneForAll
+## SavedVariables: AenorUIDB
+## SavedVariablesPerCharacter: AenorUIDBC
+
+Core\Core.lua
+Core\Events.lua
+Core\SettingsStore.lua
+Core\Modules.lua
+Core\Lifecycle.lua
+Core\EditModeLayouts.lua
+Core\EditModeSettings.lua
+Core\Textures.lua
+Core\Geometry.lua
+Core\MainBarStyle.lua
+
+ActionBars\Bars.lua
+ActionBars\ButtonArt.lua
+ActionBars\BarArt.lua
+ActionBars\ActionBars.lua
+
+UnitFrames\EliteLevelRule.lua
+UnitFrames\EliteFrames.lua
+
+Chat\ChatWindows.lua
+Chat\ChatRim.lua
+Chat\ChatBackground.lua
+Chat\WindowFrames.lua
+Chat\TabFrames.lua
+Chat\ChatBorder.lua
+
+Minimap\SquareMinimap.lua
+
+Options\PageView.lua
+Options\OneForAllBridge.lua
+Options\OptionsWindow.lua
+Options\Options.lua
+Options\GeneralPage.lua

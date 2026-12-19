@@ -1,0 +1,18 @@
+# Runs luacheck with the settings in .luacheckrc on every push; any warning fails the run.
+name: Lint
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The next step runs luacheck's own container on the checkout, which needs no GitHub token.
+          persist-credentials: false
+      - uses: lunarmodules/luacheck@cc089e3f65acdd1ef8716cc73a3eca24a6b845e4 # v1.2.0
