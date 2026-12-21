@@ -7,6 +7,7 @@ Notes for changing the code. For what the addon does and how to install it, see 
 | File | What's in it |
 |---|---|
 | `AenorUI.toc` | addon info and load order |
+| `CHANGELOG.md` | what each version brings, in words for players |
 | **Core** | |
 | `Core\Core.lua` | printing, error reporting (`ns.Call`, `ns.Safe`, `ns.ReportError`), `ns.FirstMissing` for parts of the game an update may remove, and `ns.Readable` for values the game may keep secret |
 | `Core\Events.lua` | one event bus: game events, the player's unit events, and Blizzard's EventRegistry callbacks |
@@ -34,7 +35,9 @@ Notes for changing the code. For what the addon does and how to install it, see 
 | `Chat\TabFrames.lua` | the frame around each tab, the size of the tab |
 | `Chat\ChatBorder.lua` | the Chat feature |
 | **Minimap** | |
-| `Minimap\SquareMinimap.lua` | the Minimap feature: the square mask, the hidden round art, the border around the map and the moon, the moon and the group finder's eye on the corners, and the shape other addons ask for |
+| `Minimap\SquareMinimap.lua` | the Minimap feature: the square mask, the hidden round art, the border around the map and the moon, the moon and the group finder's eye on the corners, the addon compartment beside the calendar, and the shape other addons ask for |
+| **Tooltips** | |
+| `Tooltips\TooltipBorder.lua` | the Tooltip feature: the chat windows' border and fill in place of the tooltips' own |
 | **Options** | |
 | `Options\PageView.lua` | draws a page's heading and text rows in a scrolling area |
 | `Options\OneForAllBridge.lua` | the pages inside OneForAll, through its plugin API |
@@ -108,5 +111,11 @@ On GitHub, [luacheck](https://github.com/lunarmodules/luacheck) checks every pus
 - With luacheck installed, `luacheck .` in this folder runs the same check.
 
 ## Releasing
+
+1. Set `## Version` in `AenorUI.toc`, and add the version to `CHANGELOG.md`: what is new, what changed, what is fixed, in words for players.
+2. Commit, push to `main` and wait for the lint check.
+3. Tag that commit `v` and the version. A published tag never moves: a mistake gets the next version.
+4. Make the GitHub release from the tag, with the zip and that part of the changelog.
+5. Upload the same zip to CurseForge with the same text, and update its Overview when a feature is added.
 
 A release zip holds the `AenorUI` folder: every file of the commit except the dot-files and this one.
