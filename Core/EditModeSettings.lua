@@ -91,7 +91,9 @@ end
 local function CreateDropdownRow(row)
     local frame = CreateFrame("Frame", nil, dialog, ROW_TEMPLATES.dropdown)
     frame.Label:SetText(row.label)
-    local function IsSelected(value) return ValueOf(frame.module, frame.subject, row) == value end
+    local function IsSelected(value)
+        return frame.module ~= nil and ValueOf(frame.module, frame.subject, row) == value
+    end
     local SetSelected = ns.Safe(function(value) Choose(frame.module, frame.subject, row, value) end)
     frame.Dropdown:SetupMenu(function(_, rootDescription)
         for _, option in ipairs(row.options) do
