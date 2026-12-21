@@ -9,7 +9,7 @@ A small polish addon for **WoW Forever**. Every part is set up in Edit Mode, nex
 | Action Bars | Gives your other action bars the main bar's art. | Edit Mode → Action Bars → **Hide Bar Art** |
 | Unit Frames | Puts a silver or gold elite dragon around your player portrait, picked by your level. | Edit Mode → Player Frame → **Elite Border** |
 | Chat | Frames your chat windows, tabs and input box with the action bars' border. | Edit Mode → Chat Frame → **Display Border** |
-| Minimap | Makes the minimap square in the same border, with the moon and the group finder's eye on its corners. | Edit Mode → Minimap → **Square Minimap** |
+| Minimap | Makes the minimap square in the same border, with the moon and the group finder's eye on its corners and the addon button beside the calendar. | Edit Mode → Minimap → **Square Minimap** |
 
 Changes show at once and are kept when you click **Save** in Edit Mode.
 

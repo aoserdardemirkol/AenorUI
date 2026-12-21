@@ -17,6 +17,7 @@ local EYE_PICTURE_SIZE_IN_BLIZZARD_XML = 44
 local EYE_GAP_TO_LINE = 2
 --- Blizzard puts the eye one level beneath its button whenever the button shows.
 local EYE_LEVELS_BENEATH_BUTTON = 1
+local COMPARTMENT_GAP_TO_CALENDAR = 2
 
 local module
 local rim
@@ -230,6 +231,32 @@ local function DrawRingButtons(onSquare)
     FrameQueueEye(onSquare)
 end
 
+local function IsBesideCalendar(compartment, calendar)
+    if compartment:GetNumPoints() ~= 1 then return false end
+    local point, relativeTo, relativePoint, x, y = compartment:GetPoint(1)
+    return point == "LEFT" and relativeTo == calendar and relativePoint == "RIGHT"
+        and ns.Readable(x) == COMPARTMENT_GAP_TO_CALENDAR and ns.Readable(y) == 0
+end
+
+local function DrawCompartment(onSquare)
+    local compartment = _G.AddonCompartmentFrame
+    local calendar = _G.GameTimeFrame
+    if not (compartment and calendar) then return end
+    local besideCalendar = IsBesideCalendar(compartment, calendar)
+    if onSquare then
+        if besideCalendar then return end
+        blizzardPoints[compartment] = PointsOf(compartment)
+        compartment:ClearAllPoints()
+        compartment:SetPoint("LEFT", calendar, "RIGHT", COMPARTMENT_GAP_TO_CALENDAR, 0)
+        return
+    end
+    local points = blizzardPoints[compartment]
+    blizzardPoints[compartment] = nil
+    if not (points and besideCalendar) then return end
+    compartment:ClearAllPoints()
+    for _, point in ipairs(points) do compartment:SetPoint(unpack(point)) end
+end
+
 local function IsRotating()
     return C_CVar.GetCVarBool("rotateMinimap") == true
 end
@@ -261,6 +288,7 @@ local function Apply()
     if squareShown or wasShown then
         for _, texture in ipairs(RoundArt()) do texture:SetAlpha(squareShown and 0 or 1) end
         DrawRingButtons(squareShown)
+        DrawCompartment(squareShown)
     end
     DrawRim(squareShown)
 end
