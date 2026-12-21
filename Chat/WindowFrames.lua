@@ -8,8 +8,9 @@ ns.WindowFrames = WindowFrames
 local GAP_BETWEEN_FRAMES = 4
 local MESSAGES_LEFT_REACH = ChatRim.SHARED_LINE_OVERLAP - GAP_BETWEEN_FRAMES / 2
 local BUTTON_COLUMN_RIGHT_SHORTFALL = GAP_BETWEEN_FRAMES / 2
-local BUTTON_COLUMN_LEFT_REACH = 32
+local BUTTON_COLUMN_OUTER_REACH = 32
 local LINE_ON_EDGE_OUTSET = ChatRim.LINE_FROM_RIGHT_OR_BOTTOM
+local BUTTON_COLUMN_LEFT_SHORTFALL = GAP_BETWEEN_FRAMES + LINE_ON_EDGE_OUTSET - ChatRim.SHARED_LINE_OVERLAP
 
 local framesByChatFrame = setmetatable({}, { __mode = "k" })
 
@@ -23,13 +24,19 @@ local function PlaceMessages(box, background)
     box:SetPoint("BOTTOMRIGHT", background, "BOTTOMRIGHT", LINE_ON_EDGE_OUTSET, 0)
 end
 
---- Left of the messages frame, a small gap apart from it, and just as tall.
-local function PlaceButtonColumn(box, background, buttonFrame)
+--- Beside the messages frame, a small gap apart from it, and just as tall. Blizzard puts the buttons right of a window
+--- on the right half of the screen.
+local function PlaceButtonColumn(box, background, buttonFrame, onRight)
     box:ClearAllPoints()
     box:SetPoint("TOP", background, "TOP")
     box:SetPoint("BOTTOM", background, "BOTTOM")
-    box:SetPoint("LEFT", buttonFrame, "LEFT", -BUTTON_COLUMN_LEFT_REACH, 0)
-    box:SetPoint("RIGHT", background, "LEFT", -BUTTON_COLUMN_RIGHT_SHORTFALL, 0)
+    if onRight then
+        box:SetPoint("LEFT", background, "RIGHT", BUTTON_COLUMN_LEFT_SHORTFALL, 0)
+        box:SetPoint("RIGHT", buttonFrame, "RIGHT", BUTTON_COLUMN_OUTER_REACH, 0)
+    else
+        box:SetPoint("LEFT", buttonFrame, "LEFT", -BUTTON_COLUMN_OUTER_REACH, 0)
+        box:SetPoint("RIGHT", background, "LEFT", -BUTTON_COLUMN_RIGHT_SHORTFALL, 0)
+    end
 end
 
 --- A frame of our own just beneath the input box, so its text stays on top. It is the input box's child, so it shows,
@@ -55,7 +62,10 @@ local function PlaceAndShow(frames, chatFrame)
     local background = ChatWindows.BackgroundOf(chatFrame)
     local buttonFrame = ChatWindows.ButtonFrameOf(chatFrame)
     PlaceMessages(frames.messages.box, background)
-    if buttonFrame then PlaceButtonColumn(frames.buttonColumn.box, background, buttonFrame) end
+    frames.buttonSide = chatFrame.buttonSide
+    if buttonFrame then
+        PlaceButtonColumn(frames.buttonColumn.box, background, buttonFrame, frames.buttonSide == "right")
+    end
     frames.messages:SetShown(true)
     frames.buttonColumn:SetShown(buttonFrame ~= nil)
     if frames.input then
@@ -89,6 +99,13 @@ local function HideFrames(frames)
     frames.messages:SetShown(false)
     frames.buttonColumn:SetShown(false)
     if frames.input then frames.input:SetShown(false) end
+end
+
+function WindowFrames.FollowButtonSide(chatFrame)
+    local frames = framesByChatFrame[chatFrame]
+    if frames and frames.messages.shown and frames.buttonSide ~= chatFrame.buttonSide then
+        PlaceAndShow(frames, chatFrame)
+    end
 end
 
 --- Frames the window's side buttons, messages with the scroll bar, and input box, or takes the frames away.

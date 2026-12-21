@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.0.4
+
+### Changed
+
+- **Logo**: Aenor UI has a new logo, a dark A on a gold tile.
+- **Cast Bar**: with *Display Border* ticked, the spell's name is inside the bar, the bar has Blizzard's classic fill, and the border goes around the bar alone.
+- **Edit Mode**: leaving Edit Mode or switching layouts without saving now tells you in chat that your unsaved Aenor UI changes are gone.
+
+### Fixed
+
+- **Settings**: when the game fails to load your account settings, your character's copy is used instead of the defaults.
+- **Edit Mode**: Aenor UI's settings and the group finder's eye no longer interfere with Blizzard's Edit Mode, which could have blocked actions in combat.
+- **Action Bars**: the border fits when the main action bar has an empty first or last slot, or when its own art is hidden.
+- **Minimap**: the map no longer moves sideways when you hide and show the interface.
+- **Minimap**: the addon button stays beside the calendar when you change *Header Underneath*.
+- **Minimap**: after OneForAll's square minimap is turned off, other addons' minimap buttons follow Aenor UI's square.
+- **Chat**: with more tabs than fit, no empty boxes show beside or over the tabs.
+- **Chat**: the side buttons are framed when the chat window is on the right side of the screen.
+- **Chat**: whisper tabs keep their icon, and unticking *Display Border* highlights the right tab.
+- **Objectives**: *Show List on Hover* also hides the list's background, and the list always shows with the gamepad interface.
+
 ## 0.0.3
 
 ### New

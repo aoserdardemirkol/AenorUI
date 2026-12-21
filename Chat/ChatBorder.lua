@@ -45,6 +45,9 @@ local function OnEnable()
     if type(FCF_FadeInChatFrame) == "function" then
         hooksecurefunc("FCF_FadeInChatFrame", ns.Safe(HideBackgroundAgain))
     end
+    if type(_G.FCF_SetButtonSide) == "function" then
+        hooksecurefunc("FCF_SetButtonSide", ns.Safe(WindowFrames.FollowButtonSide))
+    end
 end
 
 local function SubjectOf(systemFrame)
