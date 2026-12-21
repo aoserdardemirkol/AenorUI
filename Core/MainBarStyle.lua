@@ -6,8 +6,6 @@ local MainBarStyle = {}
 ns.MainBarStyle = MainBarStyle
 
 local FALLBACK_BORDER_ATLAS = "ui-hud-actionbar-frame"
-local MAIN_BAR_BUTTON_COUNT = 12
-local PLAUSIBLE_INSET_MIN, PLAUSIBLE_INSET_MAX = -4, 64
 
 local FALLBACK_DIVIDER = {
     topAtlas = "UI-HUD-ActionBar-Frame-Divider-ThreeSlice-EdgeTop",
@@ -18,7 +16,7 @@ local FALLBACK_DIVIDER = {
 
 local style = {
     borderLook = nil,
-    borderInsets = { left = 9, right = 9, top = 9, bottom = 9 },
+    borderInsets = { left = 6, right = 4, top = 6, bottom = 5 },
     artToButtonScale = 1,
     divider = nil,
     tint = { color = { 1, 1, 1, 1 }, desaturated = false },
@@ -60,43 +58,22 @@ local function ReadBorder(borderArt)
     end
 end
 
-local function MainButtonBounds()
-    local bounds = Geometry.NewBounds()
-    for index = 1, MAIN_BAR_BUTTON_COUNT do
-        local button = _G["ActionButton" .. index]
-        if button and button:IsShown() then
-            local left, bottom, right, top = Geometry.ScreenRect(button)
-            if left then Geometry.Include(bounds, left, bottom, right, top) end
+--- How far the main bar's border reaches past the bar, in the border art's own units. Read from its anchors, which
+--- hold while the art or some of the bar's buttons are hidden.
+local function ReadBorderInsets(borderArt)
+    local firstButton = _G.ActionButton1
+    if not (firstButton and borderArt) then return end
+    local insets = {}
+    for index = 1, borderArt:GetNumPoints() do
+        local point, _, relativePoint, x, y = borderArt:GetPoint(index)
+        if point == "TOPLEFT" and relativePoint == point then
+            insets.left, insets.top = -x, y
+        elseif point == "BOTTOMRIGHT" and relativePoint == point then
+            insets.right, insets.bottom = x, -y
         end
     end
-    return bounds
-end
-
-local function IsPlausible(insets)
-    for _, inset in pairs(insets) do
-        if inset < PLAUSIBLE_INSET_MIN or inset > PLAUSIBLE_INSET_MAX then return false end
-    end
-    return true
-end
-
---- Measures how far the main bar's border reaches past its buttons, in the border art's own units.
-local function MeasureBorderInsets(borderArt)
-    local firstButton = _G.ActionButton1
-    if not (firstButton and borderArt and borderArt:IsShown()) then return end
-    local artLeft, artBottom, artRight, artTop = Geometry.ScreenRect(borderArt)
-    local buttons = MainButtonBounds()
-    if not artLeft or Geometry.IsEmpty(buttons) then return end
-    local artScale = Geometry.EffectiveScale(borderArt)
-    local insets = {
-        left = (buttons.left - artLeft) / artScale,
-        right = (artRight - buttons.right) / artScale,
-        top = (artTop - buttons.top) / artScale,
-        bottom = (buttons.bottom - artBottom) / artScale,
-    }
-    if IsPlausible(insets) then
-        style.borderInsets = insets
-        style.artToButtonScale = artScale / Geometry.EffectiveScale(firstButton)
-    end
+    if insets.left and insets.right then style.borderInsets = insets end
+    style.artToButtonScale = Geometry.EffectiveScale(borderArt) / Geometry.EffectiveScale(firstButton)
 end
 
 local function IsDivider(child)
@@ -141,7 +118,7 @@ function MainBarStyle.Capture()
     else
         ReadBorder(nil)
     end
-    MeasureBorderInsets(borderArt)
+    ReadBorderInsets(borderArt)
     if mainBar then ReadDivider(mainBar) end
 end
 

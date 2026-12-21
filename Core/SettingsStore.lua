@@ -170,12 +170,14 @@ end
 --- last wins.
 local function NewestSaved(exclude)
     local newest
-    for _, saved in ipairs({ AenorUIDB, AenorUIDBC }) do
+    local function Consider(saved)
         if type(saved) == "table" and saved ~= exclude and next(saved) ~= nil
             and (not newest or SavedAt(saved) > SavedAt(newest)) then
             newest = saved
         end
     end
+    Consider(AenorUIDB)
+    Consider(AenorUIDBC)
     return newest
 end
 

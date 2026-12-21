@@ -35,9 +35,21 @@ local function DrawHeader(header, shown)
     if shown or framedBoxes[header] then FramedBoxOf(header):SetShown(shown) end
 end
 
+local function BackgroundOpacity()
+    local manager = _G.ObjectiveTrackerManager
+    local opacity = manager and manager.backgroundAlpha
+    return type(opacity) == "number" and opacity or nil
+end
+
+local function DrawListAlpha()
+    for _, section in ipairs(Sections()) do section:SetAlpha(listAlpha) end
+    local background, opacity = Tracker().NineSlice, BackgroundOpacity()
+    if background and opacity then background:SetAlpha(opacity * listAlpha) end
+end
+
 local function SetListAlpha(alpha)
     listAlpha = alpha
-    for _, section in ipairs(Sections()) do section:SetAlpha(alpha) end
+    DrawListAlpha()
 end
 
 local function IsInEditMode()
@@ -45,9 +57,14 @@ local function IsInEditMode()
     return manager ~= nil and manager:IsEditModeActive()
 end
 
+local function UsesGamepad()
+    local input = _G.InputUtil
+    return input ~= nil and input.IsGamepadUIEnabled ~= nil and input.IsGamepadUIEnabled()
+end
+
 --- NineSlice is Blizzard's background of the list, as tall as what the list holds; the tracker itself is taller.
 local function WantsList()
-    return IsInEditMode() or Tracker().NineSlice:IsMouseOver()
+    return IsInEditMode() or UsesGamepad() or Tracker().NineSlice:IsMouseOver()
 end
 
 local function FadeList(_, elapsed)
@@ -75,6 +92,13 @@ local function Apply()
     FollowMouse(module.settings:Get("onHover") and tracker.NineSlice ~= nil)
 end
 
+local function OnEnable()
+    local tracker = Tracker()
+    if tracker and type(tracker.SetBackgroundAlpha) == "function" then
+        hooksecurefunc(tracker, "SetBackgroundAlpha", ns.Safe(DrawListAlpha))
+    end
+end
+
 local function SubjectOf(systemFrame)
     if systemFrame == Tracker() then return "objectives" end
 end
@@ -93,5 +117,6 @@ module = ns.Modules.Register({
         },
     },
     events = { PLAYER_ENTERING_WORLD = function() module:RefreshSoon() end },
+    OnEnable = OnEnable,
     Apply = Apply,
 })

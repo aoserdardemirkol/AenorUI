@@ -28,6 +28,7 @@ local squareShown = false
 local shapeBeforeOurs
 local blizzardDialRing
 local toldAboutRotation = false
+local compartmentParent
 local blizzardPoints = setmetatable({}, { __mode = "k" })
 
 local function ShapeWithoutOurs()
@@ -38,6 +39,14 @@ end
 local function OurShape()
     if squareShown then return "SQUARE" end
     return ShapeWithoutOurs()
+end
+
+--- Puts our answer in front of the one addons get now. Not while that one is another addon's square, which would then
+--- seem to stay on after it is turned off.
+local function InstallShape()
+    if GetMinimapShape == OurShape then return end
+    shapeBeforeOurs = GetMinimapShape
+    GetMinimapShape = OurShape
 end
 
 --- True when another addon, such as OneForAll with its Square minimap option, already made the minimap square.
@@ -112,20 +121,27 @@ local function PointsOf(frame)
     return points
 end
 
+--- An Edit Mode system's own SetPoint and ClearAllPoints also write to Edit Mode, which an addon would taint; Blizzard
+--- keeps the plain ones as SetPointBase and ClearAllPointsBase.
+local function ReplacePoints(frame, points)
+    local clearAllPoints = frame.ClearAllPointsBase or frame.ClearAllPoints
+    local setPoint = frame.SetPointBase or frame.SetPoint
+    clearAllPoints(frame)
+    for _, point in ipairs(points) do setPoint(frame, unpack(point)) end
+end
+
 --- Centres frame on one of the square's corners, keeping where Blizzard last put it to bring it back.
 local function MoveToCorner(frame, corner)
     if IsOnCorner(frame, corner) then return end
     blizzardPoints[frame] = PointsOf(frame)
-    frame:ClearAllPoints()
-    frame:SetPoint("CENTER", Minimap, corner)
+    ReplacePoints(frame, { { "CENTER", Minimap, corner } })
 end
 
 local function PutBack(frame, corner)
     local points = blizzardPoints[frame]
     blizzardPoints[frame] = nil
     if not (points and IsOnCorner(frame, corner)) then return end
-    frame:ClearAllPoints()
-    for _, point in ipairs(points) do frame:SetPoint(unpack(point)) end
+    ReplacePoints(frame, points)
 end
 
 local function PlaceOnCorner(frame, corner, onSquare)
@@ -238,6 +254,8 @@ local function IsBesideCalendar(compartment, calendar)
         and ns.Readable(x) == COMPARTMENT_GAP_TO_CALENDAR and ns.Readable(y) == 0
 end
 
+--- Beside the calendar the addon button is also the calendar's child: as MinimapCluster's own it would widen the
+--- cluster, which moves the map.
 local function DrawCompartment(onSquare)
     local compartment = _G.AddonCompartmentFrame
     local calendar = _G.GameTimeFrame
@@ -246,15 +264,28 @@ local function DrawCompartment(onSquare)
     if onSquare then
         if besideCalendar then return end
         blizzardPoints[compartment] = PointsOf(compartment)
-        compartment:ClearAllPoints()
-        compartment:SetPoint("LEFT", calendar, "RIGHT", COMPARTMENT_GAP_TO_CALENDAR, 0)
+        if compartment:GetParent() ~= calendar then
+            compartmentParent = compartment:GetParent()
+            compartment:SetParent(calendar)
+        end
+        ReplacePoints(compartment, { { "LEFT", calendar, "RIGHT", COMPARTMENT_GAP_TO_CALENDAR, 0 } })
         return
+    end
+    if compartmentParent then
+        compartment:SetParent(compartmentParent)
+        compartmentParent = nil
     end
     local points = blizzardPoints[compartment]
     blizzardPoints[compartment] = nil
-    if not (points and besideCalendar) then return end
-    compartment:ClearAllPoints()
-    for _, point in ipairs(points) do compartment:SetPoint(unpack(point)) end
+    if points and besideCalendar then ReplacePoints(compartment, points) end
+end
+
+--- LibDBIcon, which most addons place their minimap buttons with, asks for the shape only when it places one.
+local function PlaceAddOnButtonsAgain()
+    local libraries = _G.LibStub
+    local buttons = type(libraries) == "table" and libraries("LibDBIcon-1.0", true)
+    if not (buttons and buttons.objects and buttons.Refresh) then return end
+    for name in pairs(buttons.objects) do pcall(buttons.Refresh, buttons, name) end
 end
 
 local function IsRotating()
@@ -280,7 +311,9 @@ end
 local function Apply()
     local wasShown = squareShown
     squareShown = WantsSquare()
+    local shapeChanged = squareShown ~= wasShown or (squareShown and GetMinimapShape ~= OurShape)
     if squareShown then
+        InstallShape()
         Minimap:SetMaskTexture(SQUARE_MASK)
     elseif wasShown then
         Minimap:SetMaskTexture(ROUND_MASK)
@@ -291,6 +324,7 @@ local function Apply()
         DrawCompartment(squareShown)
     end
     DrawRim(squareShown)
+    if shapeChanged then PlaceAddOnButtonsAgain() end
 end
 
 local function Refresh()
@@ -307,15 +341,24 @@ local function RefreshNextFrame()
     module:RefreshSoon()
 end
 
---- Blizzard puts the round mask back whenever it sets the minimap up again, which it also does when Rotate Minimap is
---- switched, puts the group finder's eye back on the ring whenever it places it, and swaps the moon's sky between
---- day and night, so the square follows right after.
-local function OnEnable()
-    shapeBeforeOurs = GetMinimapShape
-    GetMinimapShape = OurShape
-    if type(MinimapCluster) == "table" and type(MinimapCluster.UpdateMinimapConfig) == "function" then
-        hooksecurefunc(MinimapCluster, "UpdateMinimapConfig", ns.Safe(Refresh))
+--- OneForAll sets the minimap up again before it takes its own square's shape back, so once more on the next frame.
+local function RefreshNowAndNextFrame()
+    Refresh()
+    RefreshNextFrame()
+end
+
+local function FollowCluster(method, handler)
+    if type(MinimapCluster) == "table" and type(MinimapCluster[method]) == "function" then
+        hooksecurefunc(MinimapCluster, method, ns.Safe(handler))
     end
+end
+
+--- Blizzard puts the round mask back whenever it sets the minimap up again, which it also does when Rotate Minimap is
+--- switched, puts the group finder's eye back on the ring whenever it places it, moves the addon button whenever
+--- Header Underneath is applied, and swaps the moon's sky between day and night, so the square follows right after.
+local function OnEnable()
+    FollowCluster("UpdateMinimapConfig", RefreshNowAndNextFrame)
+    FollowCluster("SetHeaderUnderneath", Refresh)
     local dial = Dial()
     if dial and dial.Background then
         hooksecurefunc(dial.Background, "SetAtlas", ns.Safe(Refresh))

@@ -1,7 +1,9 @@
-# Publishes a version tag, such as v0.0.3, as a GitHub release and a CurseForge file.
+# Publishes the version in AenorUI.toc as a GitHub release and a CurseForge file. Runs from the Run workflow button on
+# the Actions tab, which also tags the version, or from a pushed version tag such as v0.0.3.
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
@@ -9,12 +11,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release
+
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,20 +26,44 @@ jobs:
       - name: Check that everything is ready
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          version="${TAG#v}"
           fail() { echo "::error::$1"; exit 1; }
-          git merge-base --is-ancestor HEAD origin/main || fail "$TAG is not on main."
-          grep -qx "## Version: $version" AenorUI.toc || fail "AenorUI.toc has another version than $TAG."
+          version="$(sed -n 's/^## Version: //p' AenorUI.toc)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "AenorUI.toc has no version such as 1.2.3."
+          tag="v$version"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            [ "$GITHUB_REF_NAME" = "$tag" ] || fail "AenorUI.toc has another version than $GITHUB_REF_NAME."
+            git merge-base --is-ancestor HEAD origin/main || fail "$tag is not on main."
+          else
+            [ "$GITHUB_REF" = refs/heads/main ] || fail "Run this on main, not on $GITHUB_REF_NAME."
+            tagged="$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)"
+            [ -z "$tagged" ] || [ "$tagged" = "$GITHUB_SHA" ] || fail "$version is already released. Set the next version."
+            # A re-run may finish a release whose upload failed halfway.
+            if [ "$GITHUB_RUN_ATTEMPT" = 1 ] && gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              fail "$version is already released. Set the next version."
+            fi
+          fi
           grep -qE "^## X-Curse-Project-ID: [0-9]+$" AenorUI.toc || fail "AenorUI.toc has no X-Curse-Project-ID."
           [ -n "$CF_API_TOKEN" ] || fail "The repository has no CF_API_TOKEN secret."
-          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md | sed '/./,$!d' > release-notes.md
-          [ -s release-notes.md ] || fail "CHANGELOG.md has nothing under $version."
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          changes="$(awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md | sed '/./,$!d')"
+          [ -n "$changes" ] || fail "CHANGELOG.md has nothing under $version."
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag"
+          printf '# Aenor UI\n\n## [%s](%s) (%s)\n\n%s\n' "$version" "$link" "$(date -u +%F)" "$changes" > release-notes.md
+          printf 'VERSION=%s\nTAG=%s\n' "$version" "$tag" >> "$GITHUB_ENV"
       - uses: lunarmodules/luacheck@cc089e3f65acdd1ef8716cc73a3eca24a6b845e4 # v1.2.0
+      - name: Tag the version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" --silent
+            git tag "$TAG" "$GITHUB_SHA"
+          fi
       - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:
-          args: -n AenorUI-${{ env.VERSION }}:${{ env.VERSION }}
+          args: -n AenorUI-${{ env.VERSION }}:AenorUI-${{ env.VERSION }}.zip
           pandoc: false
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}

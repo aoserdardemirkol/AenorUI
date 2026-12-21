@@ -1,20 +1,26 @@
 local _, ns = ...
 
 local SETTING_SPACING = 2
-local BUTTONS_GAP = 12
+local TITLE_GAP, BUTTONS_GAP = 12, 12
+local DIALOG_PADDING = 40
 local ROW_TEMPLATES = { checkbox = "EditModeSettingCheckboxTemplate", dropdown = "EditModeSettingDropdownTemplate" }
 local REQUIRED_PARTS = {
-    "EditModeSystemSettingsDialog.UpdateDialog", "EditModeSystemSettingsDialog.Settings",
+    "EditModeSystemSettingsDialog.UpdateDialog", "EditModeSystemSettingsDialog.Layout",
+    "EditModeSystemSettingsDialog.Title", "EditModeSystemSettingsDialog.Settings",
     "EditModeSystemSettingsDialog.Buttons.RevertChangesButton", "EditModeManagerFrame.HasActiveChanges",
     "EditModeManagerFrame.SetHasActiveChanges", "EditModeManagerFrame.RevertSystemChanges",
     "EditModeManagerFrame.SaveChangesButton", "EditModeManagerFrame.RevertAllChangesButton",
 }
 local MISSING_PART_ERROR = "the settings can't be changed in Edit Mode, because this version of the game has no %s."
+local DROPPED_CHOICES_MESSAGE = "your unsaved changes in Edit Mode are gone. Press Save before you leave Edit Mode or "
+    .. "pick another layout to keep them."
 
 local modules = {}
 local frameByRow = {}
 local unsavedChoices = {}
+local shownRows, shownRowsSystem = {}, nil
 local dialog, manager
+local rowHost
 
 local function SubKeyOf(row, subject)
     if row.perSubject then return subject end
@@ -78,8 +84,18 @@ local function Choose(module, subject, row, value)
     RefreshSaveButtons()
 end
 
+--- Holds the rows over the dialog instead of inside it: Blizzard's dialog reads fields of its children as it lays
+--- itself out, and reading an addon's would taint the system settings Blizzard applies right after.
+local function RowHost()
+    if not rowHost then rowHost = CreateFrame("Frame", nil, UIParent) end
+    rowHost:SetFrameStrata(dialog:GetFrameStrata())
+    rowHost:SetFrameLevel(dialog:GetFrameLevel())
+    rowHost:SetScale(dialog:GetScale())
+    return rowHost
+end
+
 local function CreateCheckboxRow(row)
-    local frame = CreateFrame("Frame", nil, dialog, ROW_TEMPLATES.checkbox)
+    local frame = CreateFrame("Frame", nil, RowHost(), ROW_TEMPLATES.checkbox)
     frame.Label:SetText(row.label)
     frame.OnCheckButtonClick = ns.Safe(function(self)
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -89,7 +105,7 @@ local function CreateCheckboxRow(row)
 end
 
 local function CreateDropdownRow(row)
-    local frame = CreateFrame("Frame", nil, dialog, ROW_TEMPLATES.dropdown)
+    local frame = CreateFrame("Frame", nil, RowHost(), ROW_TEMPLATES.dropdown)
     frame.Label:SetText(row.label)
     local function IsSelected(value)
         return frame.module ~= nil and ValueOf(frame.module, frame.subject, row) == value
@@ -149,16 +165,38 @@ local function HasBlizzardSettings()
     return false
 end
 
+local function WidthOf(region)
+    return ns.Readable(region:GetWidth()) or 0
+end
+
+local function HeightOf(region)
+    return ns.Readable(region:GetHeight()) or 0
+end
+
 local function WidestOf(rows)
-    local widest = ns.Readable(dialog.Buttons:GetWidth()) or 0
-    for _, frame in ipairs(rows) do widest = math.max(widest, ns.Readable(frame:GetWidth()) or 0) end
+    local widest = WidthOf(dialog.Buttons)
+    for _, frame in ipairs(rows) do widest = math.max(widest, WidthOf(frame)) end
     return widest
+end
+
+--- Makes the dialog big enough for the rows, by its size alone: laying it out from an addon would taint it.
+local function FitDialog()
+    if #shownRows == 0 or shownRowsSystem ~= dialog.attachedToSystem then return end
+    local width = math.max(WidestOf(shownRows), WidthOf(dialog.Settings), WidthOf(dialog.Title))
+    local height = HeightOf(dialog.Title) + TITLE_GAP + HeightOf(dialog.Settings) + BUTTONS_GAP
+        + HeightOf(dialog.Buttons)
+    for _, frame in ipairs(shownRows) do height = height + SETTING_SPACING + HeightOf(frame) end
+    dialog:SetSize(width + DIALOG_PADDING, height + DIALOG_PADDING)
 end
 
 --- Blizzard never resizes its settings area for a system without settings, so it keeps the last system's height.
 UpdateDialog = function()
     local shown = CollectShownRows(dialog.attachedToSystem)
-    if #shown > 0 and not HasBlizzardSettings() then dialog.Settings:SetSize(WidestOf(shown), 1) end
+    shownRows, shownRowsSystem = shown, dialog.attachedToSystem
+    if #shown > 0 then
+        RowHost()
+        if not HasBlizzardSettings() then dialog.Settings:SetSize(WidestOf(shown), 1) end
+    end
     local above = dialog.Settings
     for _, frame in ipairs(shown) do
         frame:ClearAllPoints()
@@ -171,7 +209,7 @@ UpdateDialog = function()
         dialog.Buttons:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -BUTTONS_GAP)
     end
     RefreshRevertButton()
-    dialog:Layout()
+    FitDialog()
 end
 
 --- Drops the unsaved choices of the system, or of every system when none is given, and draws the saved ones again.
@@ -191,6 +229,10 @@ local function Discard(systemFrame)
     RefreshSaveButtons()
 end
 
+local function TellOfDroppedChoices()
+    if HasUnsavedChoices() then ns.Print(DROPPED_CHOICES_MESSAGE) end
+end
+
 --- Writes the unsaved choices into the settings of the layout layoutKey, else of the layout in use.
 local function SaveChoices(layoutKey)
     for _, choice in ipairs(unsavedChoices) do
@@ -204,7 +246,7 @@ end
 --- either way.
 local function SaveWithLayouts(createdKey, copiesLayoutInUse)
     if createdKey then
-        if copiesLayoutInUse then SaveChoices(createdKey) end
+        if copiesLayoutInUse then SaveChoices(createdKey) else TellOfDroppedChoices() end
         Discard()
     elseif not ns.EditModeLayouts.IsPresetActive() then
         SaveChoices()
@@ -218,12 +260,19 @@ local function DropChoices()
 end
 
 local function OnLayoutSwitched()
+    TellOfDroppedChoices()
     DropChoices()
     if dialog:IsShown() then UpdateDialog() end
     RefreshSaveButtons()
 end
 
+local function OnEditModeExit()
+    TellOfDroppedChoices()
+    Discard()
+end
+
 local function HideRows()
+    shownRows, shownRowsSystem = {}, nil
     for _, frame in pairs(frameByRow) do frame:Hide() end
 end
 
@@ -254,12 +303,13 @@ local function Install()
     dialog, manager = _G.EditModeSystemSettingsDialog, _G.EditModeManagerFrame
     CollectModules()
     hooksecurefunc(dialog, "UpdateDialog", ns.Safe(UpdateDialog))
+    hooksecurefunc(dialog, "Layout", ns.Safe(FitDialog))
     hooksecurefunc(manager, "RevertSystemChanges", ns.Safe(DiscardRevertedSystem))
     dialog:HookScript("OnHide", ns.Safe(HideRows))
     hooksecurefunc(manager, "SetHasActiveChanges", ns.Safe(RefreshSaveButtons))
     manager.RevertAllChangesButton:HookScript("OnClick", ns.Safe(function() Discard() end))
     ns.EditModeLayouts.OnSave(SaveWithLayouts)
-    ns.Events.OnCallback("EditMode.Exit", function() Discard() end)
+    ns.Events.OnCallback("EditMode.Exit", OnEditModeExit)
     ns.EditModeLayouts.OnSwitch(OnLayoutSwitched)
 end
 
