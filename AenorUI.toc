@@ -37,6 +37,8 @@ Chat\ChatBorder.lua
 
 Minimap\SquareMinimap.lua
 
+Tooltips\TooltipBorder.lua
+
 Options\PageView.lua
 Options\OneForAllBridge.lua
 Options\OptionsWindow.lua

@@ -10,6 +10,7 @@ A small polish addon for **WoW Forever**. Every part is set up in Edit Mode, nex
 | Unit Frames | Puts a silver or gold elite dragon around your player portrait, picked by your level. | Edit Mode → Player Frame → **Elite Border** |
 | Chat | Frames your chat windows, tabs and input box with the action bars' border. | Edit Mode → Chat Frame → **Display Border** |
 | Minimap | Makes the minimap square in the same border, with the moon and the group finder's eye on its corners and the addon button beside the calendar. | Edit Mode → Minimap → **Square Minimap** |
+| Tooltip | Frames your tooltips with the same border as the chat windows. | Edit Mode → HUD Tooltip → **Display Border** |
 
 Changes show at once and are kept when you click **Save** in Edit Mode.
 

@@ -142,8 +142,23 @@ local function CollectShownRows(systemFrame)
     return shown
 end
 
+local function HasBlizzardSettings()
+    for _, child in ipairs({ dialog.Settings:GetChildren() }) do
+        if child:IsShown() then return true end
+    end
+    return false
+end
+
+local function WidestOf(rows)
+    local widest = ns.Readable(dialog.Buttons:GetWidth()) or 0
+    for _, frame in ipairs(rows) do widest = math.max(widest, ns.Readable(frame:GetWidth()) or 0) end
+    return widest
+end
+
+--- Blizzard never resizes its settings area for a system without settings, so it keeps the last system's height.
 UpdateDialog = function()
     local shown = CollectShownRows(dialog.attachedToSystem)
+    if #shown > 0 and not HasBlizzardSettings() then dialog.Settings:SetSize(WidestOf(shown), 1) end
     local above = dialog.Settings
     for _, frame in ipairs(shown) do
         frame:ClearAllPoints()

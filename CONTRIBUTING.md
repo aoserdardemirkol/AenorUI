@@ -35,6 +35,8 @@ Notes for changing the code. For what the addon does and how to install it, see 
 | `Chat\ChatBorder.lua` | the Chat feature |
 | **Minimap** | |
 | `Minimap\SquareMinimap.lua` | the Minimap feature: the square mask, the hidden round art, the border around the map and the moon, the moon and the group finder's eye on the corners, the addon compartment beside the calendar, and the shape other addons ask for |
+| **Tooltips** | |
+| `Tooltips\TooltipBorder.lua` | the Tooltip feature: the chat windows' border and fill in place of the tooltips' own |
 | **Options** | |
 | `Options\PageView.lua` | draws a page's heading and text rows in a scrolling area |
 | `Options\OneForAllBridge.lua` | the pages inside OneForAll, through its plugin API |
