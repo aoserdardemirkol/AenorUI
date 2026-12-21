@@ -120,13 +120,11 @@ end
 local function CollectButtons(bar, barFrame)
     local buttons = {}
     local limit = bar.buttonCount
-    local countsHiddenSlots = not bar.onlyShownButtons and barFrame.numButtonsShowable
-    if countsHiddenSlots then limit = math.min(limit, barFrame.numButtonsShowable) end
+    local showable = barFrame.numButtonsShowable
+    if not bar.onlyShownButtons and type(showable) == "number" then limit = math.min(limit, showable) end
     for index = 1, limit do
         local button = Bars.Button(bar, index)
-        if button and button:GetLeft() and (button:IsShown() or countsHiddenSlots) then
-            buttons[#buttons + 1] = button
-        end
+        if button and button:GetLeft() and button:IsShown() then buttons[#buttons + 1] = button end
     end
     return buttons
 end
