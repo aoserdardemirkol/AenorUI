@@ -14,7 +14,7 @@
 
 ## 0.0.1
 
-The first release.
+A small polish addon for WoW Forever. Every part is set up in Edit Mode, next to Blizzard's own settings for that frame.
 
 - **Action Bars**: gives every action bar the same art as the main action bar. *Edit Mode → Action Bars → Hide Bar Art*
 - **Unit Frames**: puts a silver or gold elite dragon around your player portrait, picked by your level. *Edit Mode → Player Frame → Elite Border*
