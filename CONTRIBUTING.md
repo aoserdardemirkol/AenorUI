@@ -114,8 +114,9 @@ On GitHub, [luacheck](https://github.com/lunarmodules/luacheck) checks every pus
 
 1. Set `## Version` in `AenorUI.toc`, and add the version to `CHANGELOG.md`: what is new, what changed, what is fixed, in words for players.
 2. Commit, push to `main` and wait for the lint check.
-3. Tag that commit `v` and the version. A published tag never moves: a mistake gets the next version.
-4. Make the GitHub release from the tag, with the zip and that part of the changelog.
-5. Upload the same zip to CurseForge with the same text, and update its Overview when a feature is added.
+3. Once it is on `main`, tag it `v` and the version, and push the tag. `.github/workflows/release.yml` then builds the zip, makes the GitHub release and uploads to CurseForge, with that part of the changelog. A published tag never moves: a mistake gets the next version.
+4. Update the CurseForge Overview by hand when a feature is added.
 
-A release zip holds the `AenorUI` folder: every file of the commit except the dot-files and this one.
+The upload needs `X-Curse-Project-ID` in `AenorUI.toc` and a CurseForge API token in the repository secret `CF_API_TOKEN`; without either, nothing is published.
+
+A release zip holds the `AenorUI` folder: every file of the commit except the dot-files and this one. `.pkgmeta` leaves this one out.

@@ -1,0 +1,47 @@
+# Publishes a version tag, such as v0.0.3, as a GitHub release and a CurseForge file.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that everything is ready
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          version="${TAG#v}"
+          fail() { echo "::error::$1"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || fail "$TAG is not on main."
+          grep -qx "## Version: $version" AenorUI.toc || fail "AenorUI.toc has another version than $TAG."
+          grep -qE "^## X-Curse-Project-ID: [0-9]+$" AenorUI.toc || fail "AenorUI.toc has no X-Curse-Project-ID."
+          [ -n "$CF_API_TOKEN" ] || fail "The repository has no CF_API_TOKEN secret."
+          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md | sed '/./,$!d' > release-notes.md
+          [ -s release-notes.md ] || fail "CHANGELOG.md has nothing under $version."
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: lunarmodules/luacheck@cc089e3f65acdd1ef8716cc73a3eca24a6b845e4 # v1.2.0
+      - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -n AenorUI-${{ env.VERSION }}:${{ env.VERSION }}
+          pandoc: false
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GITHUB_API_TOKEN: ${{ github.token }}
+      - name: Name the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Aenor UI $VERSION"
