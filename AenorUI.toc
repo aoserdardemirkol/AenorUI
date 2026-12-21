@@ -3,6 +3,7 @@
 ## Notes: Main-bar art on every action bar, an elite dragon border on your player frame, framed chat windows and tooltips, and a square minimap. Its page is in OneForAll.
 ## Author: Aenor
 ## Version: 0.0.2
+## X-Curse-Project-ID: 1886481
 ## IconTexture: Interface\AddOns\AenorUI\Media\Logo
 ## AddonCompartmentFunc: AenorUI_OnAddonCompartmentClick
 ## OptionalDeps: OneForAll
