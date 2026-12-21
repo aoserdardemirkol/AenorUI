@@ -11,6 +11,9 @@ A small polish addon for **WoW Forever**. Every part is set up in Edit Mode, nex
 | Chat | Frames your chat windows, tabs and input box with the action bars' border. | Edit Mode → Chat Frame → **Display Border** |
 | Minimap | Makes the minimap square in the same border, with the moon and the group finder's eye on its corners and the addon button beside the calendar. | Edit Mode → Minimap → **Square Minimap** |
 | Tooltip | Frames your tooltips with the same border as the chat windows. | Edit Mode → HUD Tooltip → **Display Border** |
+| Cast Bar and Swing Timer | Frames your cast bar and swing timers with the same border as the chat windows. | Edit Mode → Cast Bar or Swing Timer → **Display Border** |
+| Objectives | Frames the headers of your objectives in the same border, and can hide the list until you point at it. | Edit Mode → Objective Tracker → **Display Border**, **Show List on Hover** |
+| Buffs and Debuffs | Puts the action buttons' border around your buffs and debuffs. | Edit Mode → Buff Frame or Debuff Frame → **Display Border** |
 
 Changes show at once and are kept when you click **Save** in Edit Mode.
 
@@ -22,7 +25,7 @@ Changes show at once and are kept when you click **Save** in Edit Mode.
 
 ## Options page
 
-The addon's General page says what each part does and where it's set up. With OneForAll installed, it's inside OneForAll's window as *Aenor: General*; without it, it opens from the AddOns button by the minimap.
+The addon's General page says what each part does. With OneForAll installed, it's inside OneForAll's window as *Aenor: General*; without it, it opens from the AddOns button by the minimap.
 
 ## If something goes wrong
 

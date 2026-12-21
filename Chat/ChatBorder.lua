@@ -56,7 +56,6 @@ module = ns.Modules.Register({
     title = "Chat",
     order = 30,
     summary = "the action bars' border around your chat windows.",
-    settingsPlace = "Edit Mode > Chat Frame > Display Border.",
     defaults = { border = true },
     editMode = {
         SubjectOf = SubjectOf,

@@ -38,6 +38,12 @@ Notes for changing the code. For what the addon does and how to install it, see 
 | `Minimap\SquareMinimap.lua` | the Minimap feature: the square mask, the hidden round art, the border around the map and the moon, the moon and the group finder's eye on the corners, the addon compartment beside the calendar, and the shape other addons ask for |
 | **Tooltips** | |
 | `Tooltips\TooltipBorder.lua` | the Tooltip feature: the chat windows' border and fill in place of the tooltips' own |
+| **Cast bars** | |
+| `CastBars\BarBorders.lua` | the Cast Bar and Swing Timer feature: the chat windows' border and fill in place of the bars' own |
+| **Objectives** | |
+| `Objectives\Objectives.lua` | the Objectives feature: the chat windows' border around the headers, and the list that shows only on hover |
+| **Buffs** | |
+| `Buffs\BuffBorders.lua` | the Buffs and Debuffs feature: a small action button's frame and rounded corners on each icon |
 | **Options** | |
 | `Options\PageView.lua` | draws a page's heading and text rows in a scrolling area |
 | `Options\OneForAllBridge.lua` | the pages inside OneForAll, through its plugin API |
@@ -72,7 +78,6 @@ module = ns.Modules.Register({
     title = "Example",
     order = 50,
     summary = "what it adds to the interface.",
-    settingsPlace = "Edit Mode > Player Frame > Show Example.",
     defaults = { shown = true },
     editMode = {
         SubjectOf = SubjectOf,
@@ -87,7 +92,7 @@ module = ns.Modules.Register({
 |---|---|
 | `key` | the name of its section in the saved settings |
 | `title`, `order` | its name, and its place on the General page and in Edit Mode |
-| `summary`, `settingsPlace` | its lines on the General page |
+| `summary` | its line on the General page |
 | `defaults` | every setting it has, with its default value |
 | `UpgradeSettings(settings)` | optional: converts what an older version saved, before unknown settings are dropped |
 | `editMode` | optional: `SubjectOf(systemFrame)` says what the rows are about while that Edit Mode system is selected (nil to stay out), and `rows` are checkboxes or dropdowns (`options = { { value, text } }`); `perSubject = true` keeps one value per subject, like each bar's Hide Bar Art |

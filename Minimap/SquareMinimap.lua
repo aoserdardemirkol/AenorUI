@@ -335,7 +335,6 @@ module = ns.Modules.Register({
     title = "Minimap",
     order = 40,
     summary = "a square minimap framed with the action bars' border.",
-    settingsPlace = "Edit Mode > Minimap > Square Minimap.",
     defaults = { square = true },
     editMode = {
         SubjectOf = SubjectOf,

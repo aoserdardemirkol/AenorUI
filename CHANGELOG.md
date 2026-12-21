@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.3
+
+### New
+
+- **Cast Bar and Swing Timer**: frames your cast bar and swing timers with the same border as the chat windows. *Edit Mode → Cast Bar or Swing Timer → Display Border*
+- **Objectives**: frames the headers of your objectives in the same border. *Edit Mode → Objective Tracker → Display Border*. The list can also stay hidden until you point at it. *Show List on Hover*, off by default
+- **Buffs and Debuffs**: puts the action buttons' border around your buffs and debuffs. Debuffs keep their type colors. *Edit Mode → Buff Frame or Debuff Frame → Display Border*
+
+### Changed
+
+- **General page**: it no longer lists where each setting is. The README still does.
+
 ## 0.0.2
 
 ### New

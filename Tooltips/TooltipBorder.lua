@@ -38,7 +38,6 @@ module = ns.Modules.Register({
     title = "Tooltip",
     order = 45,
     summary = "the chat windows' border around your tooltips.",
-    settingsPlace = "Edit Mode > HUD Tooltip > Display Border.",
     defaults = { border = true },
     editMode = {
         SubjectOf = SubjectOf,

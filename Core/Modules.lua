@@ -15,7 +15,7 @@ local function ByOrder(a, b)
 end
 
 --- Registers a feature from its manifest and returns it as a module:
----   key, title, order; summary and settingsPlace, its lines on the General page;
+---   key, title, order; summary, its line on the General page;
 ---   defaults and UpgradeSettings(settings): its saved settings, read through module.settings (see Store);
 ---   editMode = { SubjectOf(systemFrame), rows }: its rows in Edit Mode's settings (see EditModeSettings);
 ---   events, playerEvents and callbacks = { NAME = handler }: the game events, the unit events for the player, and
