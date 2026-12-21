@@ -176,7 +176,6 @@ module = ns.Modules.Register({
     title = "Unit Frames",
     order = 20,
     summary = "a silver or gold dragon border on your player frame, picked by your level.",
-    settingsPlace = "Edit Mode > Player Frame > Elite Border, and Hide Elite Borders.",
     defaults = DEFAULTS,
     UpgradeSettings = ResetUnknownMode,
     editMode = {

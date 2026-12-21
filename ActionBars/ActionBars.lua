@@ -86,7 +86,6 @@ module = ns.Modules.Register({
     title = "Action Bars",
     order = 10,
     summary = "the main bar's art on your other action bars.",
-    settingsPlace = "Edit Mode > Action Bars > Hide Bar Art.",
     defaults = DEFAULTS,
     editMode = {
         SubjectOf = SubjectOf,

@@ -9,33 +9,30 @@ local function GoldTitled(title, text)
     return ("|cffffd100%s|r: %s"):format(title, text)
 end
 
---- One line per feature that has the field, under the feature's title, and how many lines that is.
-local function FeatureLines(field)
-    local lines = {}
-    for _, module in ipairs(ns.Modules.All()) do
-        if module[field] then lines[#lines + 1] = GoldTitled(module.title, module[field]) end
-    end
-    return table.concat(lines, "\n"), #lines
-end
-
 local function TextRow(text, lines)
     return { type = "text", text = text, lines = lines, font = TEXT_FONT }
 end
 
+--- One row per feature that has a summary, since OneForAll takes at most 600 characters in a row.
+local function AddFeatureRows(rows)
+    for _, module in ipairs(ns.Modules.All()) do
+        if module.summary then rows[#rows + 1] = TextRow(GoldTitled(module.title, module.summary)) end
+    end
+end
+
 local function BuildRows()
-    return {
+    local rows = {
         { type = "heading", text = "About" },
         TextRow(ABOUT, ABOUT_LINES),
         { type = "heading", text = "What's inside" },
-        TextRow(FeatureLines("summary")),
-        { type = "heading", text = "Where the settings are" },
-        TextRow(FeatureLines("settingsPlace")),
     }
+    AddFeatureRows(rows)
+    return rows
 end
 
 ns.Options.AddPage({
     key = "general",
     title = "General",
-    description = "What Aenor UI does, and where each part is set up.",
+    description = "What Aenor UI does and what each part changes.",
     BuildRows = BuildRows,
 })
