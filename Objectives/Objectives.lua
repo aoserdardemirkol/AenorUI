@@ -1,12 +1,9 @@
 local _, ns = ...
 
 local HEADER_SIDE_OUTSET = 6
-local FADE_SECONDS = 0.2
 
 local module
 local framedBoxes = setmetatable({}, { __mode = "k" })
-local watcher
-local listAlpha = 1
 
 local function Tracker()
     return _G.ObjectiveTrackerFrame
@@ -41,47 +38,18 @@ local function BackgroundOpacity()
     return type(opacity) == "number" and opacity or nil
 end
 
-local function DrawListAlpha()
-    for _, section in ipairs(Sections()) do section:SetAlpha(listAlpha) end
+local function DrawList(alpha)
+    for _, section in ipairs(Sections()) do section:SetAlpha(alpha) end
     local background, opacity = Tracker().NineSlice, BackgroundOpacity()
-    if background and opacity then background:SetAlpha(opacity * listAlpha) end
-end
-
-local function SetListAlpha(alpha)
-    listAlpha = alpha
-    DrawListAlpha()
-end
-
-local function IsInEditMode()
-    local manager = _G.EditModeManagerFrame
-    return manager ~= nil and manager:IsEditModeActive()
-end
-
-local function UsesGamepad()
-    local input = _G.InputUtil
-    return input ~= nil and input.IsGamepadUIEnabled ~= nil and input.IsGamepadUIEnabled()
+    if background and opacity then background:SetAlpha(opacity * alpha) end
 end
 
 --- NineSlice is Blizzard's background of the list, as tall as what the list holds; the tracker itself is taller.
-local function WantsList()
-    return IsInEditMode() or UsesGamepad() or Tracker().NineSlice:IsMouseOver()
+local function IsListPointedAt()
+    return ns.Readable(Tracker().NineSlice:IsMouseOver())
 end
 
-local function FadeList(_, elapsed)
-    local goal = WantsList() and 1 or 0
-    if listAlpha == goal then return end
-    local step = elapsed / FADE_SECONDS
-    SetListAlpha(goal > listAlpha and math.min(goal, listAlpha + step) or math.max(goal, listAlpha - step))
-end
-
-local function FollowMouse(wanted)
-    if wanted and not watcher then
-        watcher = CreateFrame("Frame")
-        watcher:SetScript("OnUpdate", ns.Safe(FadeList))
-    end
-    if watcher then watcher:SetShown(wanted) end
-    SetListAlpha(wanted and listAlpha or 1)
-end
+local listFader = ns.HoverFade.New(IsListPointedAt, DrawList)
 
 local function Apply()
     local tracker = Tracker()
@@ -89,13 +57,13 @@ local function Apply()
     local shown = module.settings:Get("border")
     DrawHeader(tracker.Header, shown)
     for _, section in ipairs(Sections()) do DrawHeader(section.Header, shown) end
-    FollowMouse(module.settings:Get("onHover") and tracker.NineSlice ~= nil)
+    listFader:SetOn(module.settings:Get("onHover") and tracker.NineSlice ~= nil)
 end
 
 local function OnEnable()
     local tracker = Tracker()
     if tracker and type(tracker.SetBackgroundAlpha) == "function" then
-        hooksecurefunc(tracker, "SetBackgroundAlpha", ns.Safe(DrawListAlpha))
+        hooksecurefunc(tracker, "SetBackgroundAlpha", ns.Safe(function() listFader:Redraw() end))
     end
 end
 

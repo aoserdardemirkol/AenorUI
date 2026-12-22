@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.5
+
+### New
+
+- **Target and Focus Cast Bars**: frames the cast bars of your target and focus like your own, with the spell's name inside the bar. *Edit Mode → Target Frame or Focus Frame → Cast Bar Border*
+- **Duration Bars**: frames the breath, fatigue and Feign Death bars in the same border. *Edit Mode → Duration Bars → Display Border*
+- **Micro Menu and Bags**: each can stay hidden until you point at it. *Edit Mode → Micro Menu or Bags → Show on Hover*, off by default
+
+### Changed
+
+- **Game version**: Aenor UI is now marked as made for 1.60.2 as well as 1.60.1.
+
 ## 0.0.4
 
 ### Changed

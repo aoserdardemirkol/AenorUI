@@ -18,6 +18,7 @@ Notes for changing the code. For what the addon does and how to install it, see 
 | `Core\EditModeSettings.lua` | the rows features declare in Edit Mode's settings dialog, previewed at once and kept only on Save |
 | `Core\Textures.lua` | reading and drawing textures and atlases (mirrored, rotated, or just a part of one) |
 | `Core\Geometry.lua` | screen-space measuring |
+| `Core\HoverFade.lua` | fades something out until the mouse points at it |
 | `Core\MainBarStyle.lua` | reads the main bar's border, dividers and colour, which the action bars and chat copy, and redraws every feature when that colour changes |
 | **Action bars** | |
 | `ActionBars\Bars.lua` | which bars there are, and their frames and buttons |
@@ -39,11 +40,15 @@ Notes for changing the code. For what the addon does and how to install it, see 
 | **Tooltips** | |
 | `Tooltips\TooltipBorder.lua` | the Tooltip feature: the chat windows' border and fill in place of the tooltips' own |
 | **Cast bars** | |
-| `CastBars\BarBorders.lua` | the Cast Bar and Swing Timer feature: the chat windows' border and fill in place of the bars' own |
+| `CastBars\CastBarLook.lua` | a cast bar's border, classic fill, and the places of its name and icon |
+| `CastBars\BarBorders.lua` | the Cast Bar, Swing Timer and Duration Bars feature: the chat windows' border and fill in place of the bars' own |
+| `CastBars\TargetCastBars.lua` | the Target and Focus Cast Bars feature |
 | **Objectives** | |
 | `Objectives\Objectives.lua` | the Objectives feature: the chat windows' border around the headers, and the list that shows only on hover |
 | **Buffs** | |
 | `Buffs\BuffBorders.lua` | the Buffs and Debuffs feature: a small action button's frame and rounded corners on each icon |
+| **Micro menu** | |
+| `MicroMenu\MenuFade.lua` | the Micro Menu and Bags feature: each shows only on hover |
 | **Options** | |
 | `Options\PageView.lua` | draws a page's heading and text rows in a scrolling area |
 | `Options\OneForAllBridge.lua` | the pages inside OneForAll, through its plugin API |
@@ -117,8 +122,8 @@ On GitHub, [luacheck](https://github.com/lunarmodules/luacheck) checks every pus
 
 ## Releasing
 
-1. Set `## Version` in `AenorUI.toc`, and add the version to `CHANGELOG.md`: what is new, what changed, what is fixed, in words for players.
-2. Commit, push to `main` and wait for the lint check.
+1. Set `## Version` in `AenorUI.toc`, check that `## Interface` lists every game version it is for (`16002` is 1.60.2; CurseForge shows these), and add the version to `CHANGELOG.md`: what is new, what changed, what is fixed, in words for players.
+2. Commit on a branch, open a pull request, and merge it into `main` once the lint check passes. `main` takes no direct pushes.
 3. Once it is on `main`, open **Actions → Release** on GitHub and press **Run workflow**. `.github/workflows/release.yml` then tags the version, builds the zip, makes the GitHub release and uploads to CurseForge, with that part of the changelog. Pushing the tag yourself, `v` and the version, does the same. If a run fails, use its **Re-run jobs**. A published tag never moves: a mistake gets the next version.
 4. Update the CurseForge Overview by hand when a feature is added.
 
