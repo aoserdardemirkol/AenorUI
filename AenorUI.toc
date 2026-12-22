@@ -1,8 +1,8 @@
-## Interface: 16001
+## Interface: 16001, 16002
 ## Title: Aenor UI
 ## Notes: The main action bar's art on your action bars, chat, tooltips, cast bar, objectives and buffs, an elite dragon border on your player frame, and a square minimap. Its page is in OneForAll.
 ## Author: Aenor
-## Version: 0.0.4
+## Version: 0.0.5
 ## X-Curse-Project-ID: 1886481
 ## IconTexture: Interface\AddOns\AenorUI\Media\Logo
 ## AddonCompartmentFunc: AenorUI_OnAddonCompartmentClick
@@ -19,6 +19,7 @@ Core\EditModeLayouts.lua
 Core\EditModeSettings.lua
 Core\Textures.lua
 Core\Geometry.lua
+Core\HoverFade.lua
 Core\MainBarStyle.lua
 
 ActionBars\Bars.lua
@@ -40,11 +41,15 @@ Minimap\SquareMinimap.lua
 
 Tooltips\TooltipBorder.lua
 
+CastBars\CastBarLook.lua
 CastBars\BarBorders.lua
+CastBars\TargetCastBars.lua
 
 Objectives\Objectives.lua
 
 Buffs\BuffBorders.lua
+
+MicroMenu\MenuFade.lua
 
 Options\PageView.lua
 Options\OneForAllBridge.lua
